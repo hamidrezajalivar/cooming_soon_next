@@ -1,266 +1,225 @@
 "use client"
 
-import type React from "react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import { Sparkles, AtSign, Send, Mail } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 export function ComingSoon() {
   const [email, setEmail] = useState("")
   const [submitted, setSubmitted] = useState(false)
+  const tiltRef = useRef<HTMLDivElement>(null)
+
+  // 3D tilt - GPU only
+  useEffect(() => {
+    const el = tiltRef.current
+    if (!el || window.matchMedia("(pointer: coarse)").matches) return
+    const stage = el.parentElement!
+    let raf = 0
+    const onMove = (e: MouseEvent) => {
+      const r = stage.getBoundingClientRect()
+      const px = (e.clientX - r.left) / r.width - 0.5
+      const py = (e.clientY - r.top) / r.height - 0.5
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        el.style.transform = `rotateX(${py * -7}deg) rotateY(${px * 9}deg)`
+      })
+    }
+    const onLeave = () => {
+      el.style.transition = "transform .5s cubic-bezier(.2,.7,.2,1)"
+      el.style.transform = "rotateX(0deg) rotateY(0deg)"
+      setTimeout(() => { el.style.transition = "" }, 520)
+    }
+    stage.addEventListener("mousemove", onMove)
+    stage.addEventListener("mouseleave", onLeave)
+    return () => {
+      stage.removeEventListener("mousemove", onMove)
+      stage.removeEventListener("mouseleave", onLeave)
+    }
+  }, [])
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!email) return
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return
+    // TODO: POST to your API
     setSubmitted(true)
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-6 py-12 text-foreground">
-      {/* Decorative animated glows */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-32 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl animate-glow-pulse" />
-        <div
-          className="absolute bottom-0 right-0 h-[360px] w-[360px] rounded-full bg-rose/15 blur-3xl animate-glow-pulse"
-          style={{ animationDelay: "1.5s" }}
-        />
-        <div
-          className="absolute bottom-0 left-0 h-[300px] w-[300px] rounded-full bg-primary/10 blur-3xl animate-glow-pulse"
-          style={{ animationDelay: "3s" }}
-        />
+    <main dir="rtl" lang="fa" className="relative min-h-dvh overflow-hidden bg-[#110b0f] text-[#f4ece6] antialiased"
+      style={{ fontFamily: '"Vazirmatn", system-ui, Tahoma, sans-serif' }}
+    >
+      {/* Background watermark logo */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center opacity-[0.035]">
+        <Image src="/images/logo.png" alt="" width={920} height={1150} className="w-[min(920px,110vw)] h-auto blur-[0.6px] saturate-[0.9]" priority />
       </div>
 
-      {/* Floating sparkle particles */}
+      {/* Soft glows */}
+      <div aria-hidden className="pointer-events-none fixed -top-36 left-1/2 h-[460px] w-[460px] -translate-x-1/2 rounded-full blur-[90px] opacity-100"
+        style={{ background: "radial-gradient(circle, rgba(212,168,79,.14), transparent 70%)" }} />
+      <div aria-hidden className="pointer-events-none fixed -bottom-20 -right-14 h-[360px] w-[360px] rounded-full blur-[90px]"
+        style={{ background: "radial-gradient(circle, rgba(214,90,122,.13), transparent 70%)" }} />
+      <div aria-hidden className="pointer-events-none fixed -bottom-16 -left-10 h-[320px] w-[320px] rounded-full blur-[90px]"
+        style={{ background: "radial-gradient(circle, rgba(212,168,79,.09), transparent 70%)" }} />
+
       <Particles />
 
-      {/* Thin gold frame */}
-      <div className="pointer-events-none absolute inset-4 rounded-3xl border border-primary/20 md:inset-8" />
-      <div className="pointer-events-none absolute inset-4 rounded-3xl border border-primary/10 blur-[2px] md:inset-8" />
-
-      <section className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
-        {/* Logo with rotating gold ring */}
-        <div className="relative mb-8 animate-rise-in animate-float-bob">
-          <div className="absolute inset-0 -z-10 rounded-full bg-primary/20 blur-2xl animate-glow-pulse" />
-          {/* rotating conic ring */}
-          <div
-            className="absolute -inset-3 -z-[5] rounded-[2rem] animate-slow-spin opacity-70"
-            style={{
-              background:
-                "conic-gradient(from 0deg, transparent 0deg, var(--gold) 60deg, transparent 140deg, var(--rose) 220deg, transparent 300deg, var(--gold) 360deg)",
-              maskImage:
-                "radial-gradient(closest-side, transparent 78%, black 80%)",
-              WebkitMaskImage:
-                "radial-gradient(closest-side, transparent 78%, black 80%)",
-            }}
-          />
-          <div className="overflow-hidden rounded-3xl border border-primary/30 shadow-2xl shadow-black/50">
-            <Image
-              src="/images/logo.png"
-              alt="لوگوی حسن زیبایی"
-              width={180}
-              height={180}
-              priority
-              className="h-40 w-40 object-cover md:h-44 md:w-44"
+      <div className="relative z-10 flex min-h-dvh items-center justify-center px-5 py-10">
+        <div className="w-full max-w-[680px] text-center">
+          
+          {/* Logo */}
+          <div className="relative flex justify-center" style={{ perspective: "1100px" }}>
+            <div aria-hidden className="absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[28px]"
+              style={{ background: "radial-gradient(circle, rgba(212,168,79,.20), rgba(214,90,122,.10) 45%, transparent 72%)" }}
             />
-          </div>
-        </div>
-
-        {/* Badge */}
-        <div
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-5 py-2 text-xs font-semibold tracking-wide text-primary animate-rise-in"
-          style={{ animationDelay: "0.1s" }}
-        >
-          <Sparkles className="h-3.5 w-3.5 animate-glow-pulse" />
-          به‌زودی
-        </div>
-
-        {/* Title with shimmer */}
-        <h1
-          className="animate-rise-in animate-shimmer-text bg-clip-text text-4xl font-black leading-tight text-transparent md:text-6xl"
-          style={{
-            animationDelay: "0.2s",
-            backgroundImage:
-              "linear-gradient(110deg, var(--rose), var(--gold), oklch(0.96 0.04 90), var(--gold), var(--rose))",
-          }}
-        >
-          حسن زیبایی
-        </h1>
-
-        {/* Description */}
-        <p
-          className="mt-5 max-w-md text-pretty text-base leading-8 text-muted-foreground md:text-lg animate-rise-in"
-          style={{ animationDelay: "0.3s" }}
-        >
-          در حال آماده‌سازی تجربه‌ای تازه از دنیای زیبایی هستیم. به‌زودی با ظاهری
-          جدید و امکاناتی ویژه برمی‌گردیم.
-        </p>
-
-        {/* Countdown */}
-        {/* <div
-          className="mt-9 animate-rise-in"
-          style={{ animationDelay: "0.4s" }}
-        >
-          <Countdown />
-        </div> */}
-
-        {/* Notify form */}
-        {submitted ? (
-          <div
-            className="mt-10 flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-6 py-4 text-sm font-medium text-primary animate-rise-in"
-          >
-            <Sparkles className="h-4 w-4 animate-glow-pulse" />
-            ممنون! به‌محض آماده شدن به شما اطلاع می‌دهیم.
-          </div>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="mt-10 flex w-full max-w-md flex-col gap-3 sm:flex-row animate-rise-in"
-            style={{ animationDelay: "0.5s" }}
-          >
-            <div className="group relative flex-1">
-              <Mail className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="ایمیل شما"
-                className="h-12 w-full rounded-xl border border-border bg-card/60 pr-11 pl-4 text-sm text-foreground outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-primary/60 focus:bg-card focus:ring-2 focus:ring-primary/30"
+            <div
+              ref={tiltRef}
+              className="relative will-change-transform"
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              <Image
+                src="/images/logo.png"
+                alt="لوگوی حس زیبایی"
+                width={720}
+                height={900}
+                priority
+                className="h-[clamp(260px,42vh,410px)] w-auto max-w-[min(92vw,360px)] object-contain select-none"
+                style={{
+                  filter: "drop-shadow(0 22px 48px rgba(0,0,0,.55)) drop-shadow(0 0 28px rgba(212,168,79,.14))",
+                  transform: "translateZ(28px)",
+                  animation: "floatBob 5.5s ease-in-out infinite"
+                }}
               />
             </div>
-            <Button
-              type="submit"
-              className="group h-12 rounded-xl bg-primary px-6 font-semibold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30"
-            >
-              اطلاع بده
-              <Send className="mr-1 h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-            </Button>
-          </form>
-        )}
+          </div>
+          {/* subtle reflection */}
+          <div aria-hidden className="mx-auto mt-[-14px] h-12 w-[min(260px,70vw)] blur-[5px] opacity-70"
+            style={{
+              background: "linear-gradient(to bottom, rgba(255,255,255,.08), transparent)",
+              maskImage: "linear-gradient(to bottom, rgba(0,0,0,.45), transparent)"
+            }}
+          />
 
-        {/* Social */}
-        <div
-          className="mt-12 flex items-center gap-4 animate-rise-in"
-          style={{ animationDelay: "0.6s" }}
-        >
-          <SocialLink href="#" label="اینستاگرام">
-            <AtSign className="h-5 w-5" />
-          </SocialLink>
-          <SocialLink href="#" label="تلگرام">
-            <Send className="h-5 w-5" />
-          </SocialLink>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[rgba(212,168,79,.30)] bg-[rgba(212,168,79,.08)] px-4 py-1.5 text-xs font-bold text-[#f2d28b]">
+            <span className="h-[7px] w-[7px] rounded-full bg-[#d4a84f] shadow-[0_0_12px_rgba(212,168,79,.8)] animate-pulse" />
+            به‌زودی
+          </div>
+
+          <h1 className="mt-4 text-[clamp(34px,6vw,58px)] font-black leading-[1.15]"
+            style={{
+              background: "linear-gradient(104deg, #f3d291 0%, #d4a84f 22%, #fff3d9 48%, #d4a84f 68%, #d65a7a 100%)",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              color: "transparent"
+            }}
+          >
+            حس زیبایی
+          </h1>
+
+          <p className="mx-auto mt-3.5 max-w-[500px] text-[clamp(15px,2.2vw,17.5px)] leading-[1.95] text-[#bfaaaa]">
+            در حال آماده‌سازی تجربه‌ای تازه از دنیای زیبایی هستیم. به‌زودی با ظاهری جدید و امکاناتی ویژه برمی‌گردیم.
+          </p>
+
+          {/* Notify */}
+          <div className="mx-auto mt-8 max-w-[500px] rounded-[20px] border border-[rgba(212,168,79,.24)] bg-[linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.028))] p-4 shadow-[0_20px_80px_rgba(0,0,0,.55)] backdrop-blur-[10px]">
+            {submitted ? (
+              <div className="rounded-xl border border-[rgba(212,168,79,.24)] bg-[rgba(212,168,79,.08)] px-4 py-3.5 text-[14.5px] font-semibold text-[#f1d7a4]">
+                ممنون! به‌محض آماده شدن به شما اطلاع می‌دهیم.
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-wrap gap-2.5">
+                <div className="relative min-w-0 flex-1 basis-[240px]">
+                  <svg className="pointer-events-none absolute right-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#9c8a88]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ایمیل شما"
+                    className="h-[52px] w-full rounded-xl border border-white/10 bg-[#0c080a]/60 pr-11 pl-3 text-[15px] text-[#f4ece6] placeholder:text-[#8f7d7a] outline-none transition focus:border-[rgba(212,168,79,.55)] focus:ring-[3px] focus:ring-[rgba(212,168,79,.15)]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="h-[52px] shrink-0 rounded-xl border border-[rgba(212,168,79,.45)] bg-gradient-to-b from-[#dfb56a] to-[#c58a34] px-5 text-[14.8px] font-extrabold text-[#1b1208] shadow-[0_8px_24px_rgba(197,138,52,.22)] transition hover:-translate-y-px hover:brightness-[1.03] active:translate-y-0 max-sm:w-full"
+                >
+                  اطلاع بده
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Socials */}
+          <div className="mt-7 flex justify-center gap-3">
+            <a href="#" aria-label="اینستاگرام" className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(212,168,79,.22)] bg-white/[0.035] text-[#d6c0ba] transition hover:-translate-y-0.5 hover:border-[rgba(212,168,79,.55)] hover:bg-[rgba(212,168,79,.07)] hover:text-[#f2d28b]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+            </a>
+            <a href="#" aria-label="تلگرام" className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(212,168,79,.22)] bg-white/[0.035] text-[#d6c0ba] transition hover:-translate-y-0.5 hover:border-[rgba(212,168,79,.55)] hover:bg-[rgba(212,168,79,.07)] hover:text-[#f2d28b]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M21 5 3 12l6 2 2 6 3-5 7-10Z"/></svg>
+            </a>
+          </div>
+
+          <p className="mt-6 text-xs text-[#8f7b78]">
+            © {new Date().getFullYear()} حس زیبایی — تمامی حقوق محفوظ است.
+          </p>
         </div>
+      </div>
 
-        <p
-          className="mt-8 text-xs text-muted-foreground animate-rise-in"
-          style={{ animationDelay: "0.7s" }}
-        >
-          © {new Date().getFullYear()} حسن زیبایی — تمامی حقوق محفوظ است.
-        </p>
-      </section>
+      <style>{`
+        @keyframes floatBob {
+          0%,100% { transform: translateZ(28px) translateY(0px)}
+          50% { transform: translateZ(28px) translateY(-10px)}
+        }
+        @media (prefers-reduced-motion: reduce){
+          * { animation: none !important; transition: none !important; }
+        }
+      `}</style>
     </main>
   )
 }
 
-function Countdown() {
-  // Target: 30 days from first mount
-  const target = useMemo(() => Date.now() + 30 * 24 * 60 * 60 * 1000, [])
-  const [now, setNow] = useState<number | null>(null)
-
-  useEffect(() => {
-    setNow(Date.now())
-    const id = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(id)
-  }, [])
-
-  const diff = Math.max(0, target - (now ?? target))
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
-  const minutes = Math.floor((diff / (1000 * 60)) % 60)
-  const seconds = Math.floor((diff / 1000) % 60)
-
-  const items = [
-    { label: "روز", value: days },
-    { label: "ساعت", value: hours },
-    { label: "دقیقه", value: minutes },
-    { label: "ثانیه", value: seconds },
-  ]
-
-  return (
-    <div className="flex items-center justify-center gap-3 sm:gap-4" dir="ltr">
-      {items.map((it) => (
-        <div
-          key={it.label}
-          className="flex h-16 w-16 flex-col items-center justify-center rounded-2xl border border-primary/25 bg-card/50 backdrop-blur-sm sm:h-20 sm:w-20"
-        >
-          <span className="bg-gradient-to-b from-primary to-rose bg-clip-text text-xl font-black tabular-nums text-transparent sm:text-2xl">
-            {String(it.value).padStart(2, "0")}
-          </span>
-          <span className="mt-0.5 text-[10px] font-medium text-muted-foreground sm:text-xs">
-            {it.label}
-          </span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function Particles() {
-  // Deterministic positions to avoid hydration mismatch
-  const dots = useMemo(
-    () =>
-      Array.from({ length: 18 }).map((_, i) => {
-        const seed = (i * 9301 + 49297) % 233280
-        const rand = seed / 233280
-        const rand2 = ((i * 4099 + 7919) % 100) / 100
-        return {
-          left: `${Math.round(rand * 100)}%`,
-          size: 3 + Math.round(rand2 * 5),
-          delay: `${(rand2 * 8).toFixed(2)}s`,
-          duration: `${(7 + rand * 8).toFixed(2)}s`,
-          gold: i % 3 !== 0,
-        }
-      }),
-    [],
-  )
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current!
+    const ctx = c.getContext("2d", { alpha: true })!
+    let w=0,h=0,dpr=1, raf=0
+    let particles: {x:number;y:number;r:number;s:number;a:number;gold:boolean}[] = []
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {dots.map((d, i) => (
-        <span
-          key={i}
-          className="absolute bottom-0 rounded-full"
-          style={{
-            left: d.left,
-            width: d.size,
-            height: d.size,
-            background: d.gold ? "var(--gold)" : "var(--rose)",
-            boxShadow: `0 0 ${d.size * 2}px ${d.gold ? "var(--gold)" : "var(--rose)"}`,
-            animation: `float-up ${d.duration} ease-in ${d.delay} infinite`,
-          }}
-        />
-      ))}
-    </div>
-  )
-}
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      w = c.width = window.innerWidth * dpr
+      h = c.height = window.innerHeight * dpr
+      c.style.width = window.innerWidth + "px"
+      c.style.height = window.innerHeight + "px"
+      const count = window.innerWidth < 640 ? 14 : 30
+      particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random()*w, y: Math.random()*h,
+        r: (Math.random()*1.7 + 0.6) * dpr,
+        s: (Math.random()*0.22 + 0.08) * dpr,
+        a: Math.random()*Math.PI*2,
+        gold: i % 3 !== 0
+      }))
+    }
+    resize()
+    window.addEventListener("resize", resize)
 
-function SocialLink({
-  href,
-  label,
-  children,
-}: {
-  href: string
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      className="flex h-11 w-11 items-center justify-center rounded-full border border-primary/25 bg-card/50 text-muted-foreground transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:text-primary hover:shadow-lg hover:shadow-primary/20"
-    >
-      {children}
-    </a>
-  )
+    if (reduce) return () => window.removeEventListener("resize", resize)
+
+    const tick = () => {
+      ctx.clearRect(0,0,w,h)
+      for (const p of particles) {
+        p.y -= p.s
+        p.x += Math.sin(p.a += 0.012) * 0.14
+        if (p.y < -10) { p.y = h + 10; p.x = Math.random()*w }
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2)
+        ctx.fillStyle = p.gold ? "rgba(212,168,79,0.78)" : "rgba(214,90,122,0.72)"
+        ctx.fill()
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize) }
+  }, [])
+  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-[1] opacity-90" aria-hidden />
 }

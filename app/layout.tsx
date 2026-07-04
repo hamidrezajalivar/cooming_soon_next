@@ -14,8 +14,8 @@ const vazir = Vazirmatn({
 })
 
 export const metadata: Metadata = {
-  title: 'حسن زیبایی | به‌زودی',
-  description: 'حسن زیبایی — به‌زودی با تجربه‌ای تازه از زیبایی برمی‌گردیم.',
+  title: 'حس زیبایی | به‌زودی',
+  description: 'حس زیبایی — به‌زودی با تجربه‌ای تازه از زیبایی برمی‌گردیم.',
   generator: 'v0.app',
   icons: {
     icon: [
